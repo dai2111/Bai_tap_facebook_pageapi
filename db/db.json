@@ -1,0 +1,218 @@
+{
+  "pages": {
+    "123456789": {
+      "id": "123456789",
+      "name": "My Facebook Page",
+      "category": "Software",
+      "about": "Trang demo tích hợp Facebook Graph API",
+      "fan_count": 1024,
+      "followers_count": 980,
+      "website": "https://example.com",
+      "created_at": "2024-01-01T00:00:00.000Z"
+    },
+    "1015767288294854": {
+      "id": "1015767288294854",
+      "name": "Apitest",
+      "followers_count": 0,
+      "about": "Page ID: 61570796855521",
+      "description": "Test page for API",
+      "created_at": "2024-01-01T00:00:00.000Z"
+    }
+  },
+  "posts": {
+    "123456789_001": {
+      "id": "123456789_001",
+      "page_id": "123456789",
+      "message": "Bài viết đầu tiên từ in-memory DB!",
+      "story": null,
+      "full_picture": null,
+      "permalink_url": "https://www.facebook.com/permalink/001",
+      "created_time": "2024-06-01T08:00:00.000Z",
+      "updated_time": "2024-06-01T08:00:00.000Z",
+      "like_count": 42,
+      "comment_count": 5,
+      "share_count": 3
+    },
+    "123456789_002": {
+      "id": "123456789_002",
+      "page_id": "123456789",
+      "message": "Bài viết thứ hai – chào mừng đến với Page API!",
+      "story": null,
+      "full_picture": null,
+      "permalink_url": "https://www.facebook.com/permalink/002",
+      "created_time": "2024-06-15T10:30:00.000Z",
+      "updated_time": "2024-06-15T10:30:00.000Z",
+      "like_count": 88,
+      "comment_count": 12,
+      "share_count": 7
+    },
+    "1015767288294854_post_1776503683407_1001": {
+      "id": "1015767288294854_post_1776503683407_1001",
+      "page_id": "1015767288294854",
+      "message": "Xin chào từ API!",
+      "link": null,
+      "story": null,
+      "full_picture": null,
+      "permalink_url": "https://www.facebook.com/permalink/1015767288294854_post_1776503683407_1001",
+      "created_time": "2026-04-18T09:14:43.408Z",
+      "updated_time": "2026-04-18T09:14:43.408Z",
+      "like_count": 0,
+      "comment_count": 0,
+      "share_count": 0
+    },
+    "1015767288294854_post_1776503692592_1001": {
+      "id": "1015767288294854_post_1776503692592_1001",
+      "page_id": "1015767288294854",
+      "message": "Persistent post test",
+      "link": null,
+      "story": null,
+      "full_picture": null,
+      "permalink_url": "https://www.facebook.com/permalink/1015767288294854_post_1776503692592_1001",
+      "created_time": "2026-04-18T09:14:52.592Z",
+      "updated_time": "2026-04-18T09:14:52.592Z",
+      "like_count": 0,
+      "comment_count": 0,
+      "share_count": 0
+    },
+    "1015767288294854_post_1776503872852_1001": {
+      "id": "1015767288294854_post_1776503872852_1001",
+      "page_id": "1015767288294854",
+      "message": "Xin chào từ API!",
+      "link": null,
+      "story": null,
+      "full_picture": null,
+      "permalink_url": "https://www.facebook.com/permalink/1015767288294854_post_1776503872852_1001",
+      "created_time": "2026-04-18T09:17:52.852Z",
+      "updated_time": "2026-04-18T09:17:52.852Z",
+      "like_count": 0,
+      "comment_count": 0,
+      "share_count": 0
+    },
+    "1015767288294854_post_1776504016240_1001": {
+      "id": "1015767288294854_post_1776504016240_1001",
+      "page_id": "1015767288294854",
+      "message": "Xin chào từ API!",
+      "link": null,
+      "story": null,
+      "full_picture": null,
+      "permalink_url": "https://www.facebook.com/permalink/1015767288294854_post_1776504016240_1001",
+      "created_time": "2026-04-18T09:20:16.240Z",
+      "updated_time": "2026-04-18T09:20:16.240Z",
+      "like_count": 0,
+      "comment_count": 0,
+      "share_count": 0
+    }
+  },
+  "comments": {
+    "123456789_001": [
+      {
+        "id": "cmt_001_a",
+        "post_id": "123456789_001",
+        "from": {
+          "id": "u_001",
+          "name": "Nguyễn Văn A"
+        },
+        "message": "Bài viết rất hay!",
+        "created_time": "2024-06-01T09:00:00.000Z",
+        "like_count": 2
+      },
+      {
+        "id": "cmt_001_b",
+        "post_id": "123456789_001",
+        "from": {
+          "id": "u_002",
+          "name": "Trần Thị B"
+        },
+        "message": "Cảm ơn bạn đã chia sẻ!",
+        "created_time": "2024-06-01T11:00:00.000Z",
+        "like_count": 0
+      }
+    ],
+    "123456789_002": [
+      {
+        "id": "cmt_002_a",
+        "post_id": "123456789_002",
+        "from": {
+          "id": "u_003",
+          "name": "Lê Văn C"
+        },
+        "message": "Tuyệt vời!",
+        "created_time": "2024-06-15T12:00:00.000Z",
+        "like_count": 5
+      }
+    ],
+    "1015767288294854_post_1776503683407_1001": [],
+    "1015767288294854_post_1776503692592_1001": [],
+    "1015767288294854_post_1776503872852_1001": [],
+    "1015767288294854_post_1776504016240_1001": []
+  },
+  "likes": {
+    "123456789_001": [
+      {
+        "id": "u_010",
+        "name": "Phạm Thị D",
+        "pic": null
+      },
+      {
+        "id": "u_011",
+        "name": "Hoàng Văn E",
+        "pic": null
+      }
+    ],
+    "123456789_002": [
+      {
+        "id": "u_012",
+        "name": "Vũ Thị F",
+        "pic": null
+      },
+      {
+        "id": "u_013",
+        "name": "Đặng Văn G",
+        "pic": null
+      },
+      {
+        "id": "u_014",
+        "name": "Bùi Thị H",
+        "pic": null
+      }
+    ],
+    "1015767288294854_post_1776503683407_1001": [],
+    "1015767288294854_post_1776503692592_1001": [],
+    "1015767288294854_post_1776503872852_1001": [],
+    "1015767288294854_post_1776504016240_1001": []
+  },
+  "insights": {
+    "123456789": {
+      "page_id": "123456789",
+      "period": "day",
+      "generated_at": "2026-04-18T09:14:10.873Z",
+      "metrics": {
+        "page_impressions": 4500,
+        "page_impressions_unique": 3200,
+        "page_engaged_users": 780,
+        "page_post_engagements": 620,
+        "page_fans": 1024,
+        "page_fan_adds": 15,
+        "page_fan_removes": 2,
+        "page_views_total": 1350,
+        "page_video_views": 210
+      }
+    },
+    "1015767288294854": {
+      "page_id": "1015767288294854",
+      "period": "day",
+      "generated_at": "2026-04-18T09:14:10.873Z",
+      "metrics": {
+        "page_impressions": 1250,
+        "page_impressions_unique": 890,
+        "page_engaged_users": 320,
+        "page_post_engagements": 185,
+        "page_fans": 45,
+        "page_fan_adds": 5,
+        "page_fan_removes": 0,
+        "page_views_total": 580,
+        "page_video_views": 42
+      }
+    }
+  }
+}

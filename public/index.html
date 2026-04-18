@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Facebook Page API</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f1117;
+    --bg2: #161b27;
+    --bg3: #1e2535;
+    --border: #2a3148;
+    --text: #e8eaf0;
+    --muted: #6b7595;
+    --get: #3b82f6;
+    --get-bg: #1a2744;
+    --post: #22c55e;
+    --post-bg: #0f2a1a;
+    --del: #ef4444;
+    --del-bg: #2a1111;
+    --accent: #6366f1;
+    --radius: 10px;
+    --mono: 'JetBrains Mono', 'Fira Code', monospace;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  /* ── Layout ── */
+  .layout { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 260px;
+    min-width: 260px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .main { flex: 1; overflow-y: auto; }
+
+  /* ── Sidebar ── */
+  .logo {
+    padding: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo h1 { font-size: 15px; font-weight: 600; color: var(--text); }
+  .logo p { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  .mode-badge {
+    margin: 14px 16px 0;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; flex-shrink: 0; }
+
+  .nav { padding: 14px 8px; }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background .15s;
+    margin-bottom: 2px;
+  }
+  .nav-item:hover { background: var(--bg3); }
+  .nav-item.active { background: var(--bg3); }
+  .nav-item .badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    min-width: 48px;
+    text-align: center;
+    letter-spacing: .4px;
+  }
+  .badge-get { background: var(--get-bg); color: var(--get); }
+  .badge-post { background: var(--post-bg); color: var(--post); }
+  .badge-del { background: var(--del-bg); color: var(--del); }
+  .nav-path { font-size: 11px; color: var(--muted); font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ── Main area ── */
+  .topbar {
+    padding: 16px 28px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .topbar label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .topbar input {
+    flex: 1;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--text);
+    font-size: 13px;
+    padding: 7px 12px;
+    outline: none;
+    font-family: var(--mono);
+  }
+  .topbar input:focus { border-color: var(--accent); }
+
+  .content { padding: 28px; }
+  .content-inner { max-width: 780px; }
+
+  /* ── Endpoint card ── */
+  .ep-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+  .ep-card:hover { border-color: #3a4268; }
+  .ep-card.active { border-color: var(--accent); }
+
+  .ep-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+    cursor: pointer;
+    background: var(--bg2);
+  }
+  .ep-header:hover { background: var(--bg3); }
+
+  .method-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 5px;
+    min-width: 60px;
+    text-align: center;
+    letter-spacing: .5px;
+  }
+
+  .ep-title { flex: 1; }
+  .ep-title .path { font-size: 13px; font-family: var(--mono); color: var(--text); }
+  .ep-title .desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .ep-arrow { color: var(--muted); font-size: 13px; transition: transform .2s; }
+  .ep-arrow.open { transform: rotate(180deg); }
+
+  .ep-body {
+    display: none;
+    padding: 16px;
+    border-top: 1px solid var(--border);
+    background: var(--bg3);
+  }
+  .ep-body.open { display: block; }
+
+  /* ── Form ── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group label { font-size: 11px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .5px; }
+  .form-group input,
+  .form-group textarea {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 13px;
+    padding: 8px 11px;
+    outline: none;
+    font-family: var(--mono);
+    transition: border-color .15s;
+  }
+  .form-group input:focus,
+  .form-group textarea:focus { border-color: var(--accent); }
+  .form-group textarea { resize: vertical; min-height: 70px; }
+
+  .send-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 18px;
+    border-radius: 7px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, transform .1s;
+  }
+  .send-btn:hover { background: #4f51d8; }
+  .send-btn:active { transform: scale(.97); }
+  .send-btn.loading { opacity: .6; pointer-events: none; }
+
+  /* ── Response ── */
+  .res-wrap { margin-top: 14px; display: none; }
+  .res-wrap.show { display: block; }
+
+  .res-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .res-status {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .res-status.ok { background: var(--post-bg); color: var(--post); }
+  .res-status.err { background: var(--del-bg); color: var(--del); }
+  .res-time { font-size: 11px; color: var(--muted); }
+
+  .res-body {
+    background: #0a0d16;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 13px;
+    font-size: 12px;
+    font-family: var(--mono);
+    color: #c9d1f0;
+    max-height: 260px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+    line-height: 1.6;
+  }
+
+  /* JSON syntax colors */
+  .j-key { color: #79b8ff; }
+  .j-str { color: #9ecbff; }
+  .j-num { color: #f8c555; }
+  .j-bool { color: #f97583; }
+  .j-null { color: #6a737d; }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      <h1>📘 Facebook Page API</h1>
+      <p>v1.0.0 · Graph API Integration</p>
+    </div>
+    <div class="mode-badge">
+      <span class="dot"></span>
+      <span id="modeLabel">In-Memory DB</span>
+    </div>
+    <nav class="nav" id="nav"></nav>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="topbar">
+      <label>Base URL</label>
+      <input id="baseUrl" value="http://localhost:3000" />
+    </div>
+    <div class="content">
+      <div class="content-inner" id="cards"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+const ENDPOINTS = [
+  {
+    method: 'GET', path: '/api/page/{pageId}',
+    desc: 'Lấy thông tin cơ bản của Page',
+    params: [{ key: 'pageId', default: '1015767288294854', inPath: true }],
+  },
+  {
+    method: 'GET', path: '/api/page/{pageId}/posts',
+    desc: 'Danh sách bài viết của Page',
+    params: [
+      { key: 'pageId', default: '1015767288294854', inPath: true },
+      { key: 'limit', default: '10', inPath: false },
+    ],
+  },
+  {
+    method: 'POST', path: '/api/page/{pageId}/posts',
+    desc: 'Tạo bài viết mới trên Page',
+    params: [{ key: 'pageId', default: '1015767288294854', inPath: true }],
+    body: true,
+    bodyDefault: '{\n  "message": "Xin chào từ API!"\n}',
+  },
+  {
+    method: 'DELETE', path: '/api/page/post/{postId}',
+    desc: 'Xoá bài viết theo postId',
+    params: [{ key: 'postId', default: '123456789_001', inPath: true }],
+  },
+  {
+    method: 'GET', path: '/api/page/post/{postId}/comments',
+    desc: 'Lấy bình luận của bài viết',
+    params: [
+      { key: 'postId', default: '123456789_001', inPath: true },
+      { key: 'limit', default: '20', inPath: false },
+    ],
+  },
+  {
+    method: 'GET', path: '/api/page/post/{postId}/likes',
+    desc: 'Lấy lượt thích của bài viết',
+    params: [
+      { key: 'postId', default: '123456789_001', inPath: true },
+      { key: 'limit', default: '50', inPath: false },
+    ],
+  },
+  {
+    method: 'GET', path: '/api/page/{pageId}/insights',
+    desc: 'Thống kê / insights của Page',
+    params: [
+      { key: 'pageId', default: '1015767288294854', inPath: true },
+      { key: 'period', default: 'day', inPath: false },
+    ],
+  },
+];
+
+const badgeClass = m => m === 'GET' ? 'badge-get' : m === 'POST' ? 'badge-post' : 'badge-del';
+const methodClass = m => m === 'GET' ? 'get' : m === 'POST' ? 'post' : 'del';
+const colorVar = m => m === 'GET' ? 'var(--get)' : m === 'POST' ? 'var(--post)' : 'var(--del)';
+const colorBg = m => m === 'GET' ? 'var(--get-bg)' : m === 'POST' ? 'var(--post-bg)' : 'var(--del-bg)';
+
+// Build sidebar nav
+const nav = document.getElementById('nav');
+ENDPOINTS.forEach((ep, i) => {
+  const item = document.createElement('div');
+  item.className = 'nav-item';
+  item.id = 'nav-' + i;
+  item.innerHTML = `<span class="badge ${badgeClass(ep.method)}">${ep.method}</span>
+    <span class="nav-path">${ep.path}</span>`;
+  item.onclick = () => {
+    document.getElementById('card-' + i).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    openCard(i);
+  };
+  nav.appendChild(item);
+});
+
+// Build cards
+const cards = document.getElementById('cards');
+ENDPOINTS.forEach((ep, i) => {
+  const card = document.createElement('div');
+  card.className = 'ep-card';
+  card.id = 'card-' + i;
+
+  const queryParams = ep.params.filter(p => !p.inPath);
+  const pathParams = ep.params.filter(p => p.inPath);
+
+  const allParams = [...pathParams, ...queryParams].map(p =>
+    `<div class="form-group">
+      <label>${p.inPath ? '🔹 ' : '🔸 '}${p.key} ${!p.inPath ? '(query)' : '(path)'}</label>
+      <input id="p_${i}_${p.key}" value="${p.default}" placeholder="${p.key}" />
+    </div>`
+  ).join('');
+
+  const bodyField = ep.body ? `
+    <div class="form-group full">
+      <label>📄 Request Body (JSON)</label>
+      <textarea id="body_${i}">${ep.bodyDefault || ''}</textarea>
+    </div>` : '';
+
+  card.innerHTML = `
+    <div class="ep-header" onclick="toggleCard(${i})">
+      <span class="method-badge" style="background:${colorBg(ep.method)};color:${colorVar(ep.method)}">${ep.method}</span>
+      <div class="ep-title">
+        <div class="path">${ep.path}</div>
+        <div class="desc">${ep.desc}</div>
+      </div>
+      <span class="ep-arrow" id="arrow_${i}">▾</span>
+    </div>
+    <div class="ep-body" id="body_${i}_panel">
+      <div class="form-grid">
+        ${allParams}
+        ${bodyField}
+      </div>
+      <button class="send-btn" id="btn_${i}" onclick="runReq(${i})">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        Gửi Request
+      </button>
+      <div class="res-wrap" id="res_${i}">
+        <div class="res-meta">
+          <span class="res-status" id="status_${i}"></span>
+          <span class="res-time" id="time_${i}"></span>
+        </div>
+        <div class="res-body" id="resbody_${i}"></div>
+      </div>
+    </div>`;
+  cards.appendChild(card);
+});
+
+function toggleCard(i) {
+  const panel = document.getElementById('body_' + i + '_panel');
+  const arrow = document.getElementById('arrow_' + i);
+  const card = document.getElementById('card-' + i);
+  const isOpen = panel.classList.contains('open');
+  panel.classList.toggle('open', !isOpen);
+  arrow.classList.toggle('open', !isOpen);
+  card.classList.toggle('active', !isOpen);
+}
+
+function openCard(i) {
+  const panel = document.getElementById('body_' + i + '_panel');
+  if (!panel.classList.contains('open')) toggleCard(i);
+}
+
+function syntaxHL(json) {
+  return json
+    .replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, match => {
+      if (/^"/.test(match)) {
+        if (/:$/.test(match)) return `<span class="j-key">${match}</span>`;
+        return `<span class="j-str">${match}</span>`;
+      }
+      if (/true|false/.test(match)) return `<span class="j-bool">${match}</span>`;
+      if (/null/.test(match)) return `<span class="j-null">${match}</span>`;
+      return `<span class="j-num">${match}</span>`;
+    });
+}
+
+async function runReq(i) {
+  const ep = ENDPOINTS[i];
+  const base = document.getElementById('baseUrl').value.replace(/\/$/, '');
+  const btn = document.getElementById('btn_' + i);
+  const resWrap = document.getElementById('res_' + i);
+  const statusEl = document.getElementById('status_' + i);
+  const timeEl = document.getElementById('time_' + i);
+  const bodyEl = document.getElementById('resbody_' + i);
+
+  let url = base + ep.path;
+  const query = [];
+
+  ep.params.forEach(p => {
+    const val = document.getElementById('p_' + i + '_' + p.key)?.value?.trim() || '';
+    if (!val) return;
+    if (p.inPath) url = url.replace('{' + p.key + '}', encodeURIComponent(val));
+    else query.push(p.key + '=' + encodeURIComponent(val));
+  });
+
+  if (query.length) url += '?' + query.join('&');
+
+  const opts = { method: ep.method, headers: {} };
+  if (ep.body) {
+    const raw = document.getElementById('body_' + i)?.value?.trim() || '';
+    if (raw) { opts.headers['Content-Type'] = 'application/json'; opts.body = raw; }
+  }
+
+  btn.classList.add('loading');
+  btn.textContent = 'Đang gửi...';
+  resWrap.className = 'res-wrap show';
+  statusEl.className = 'res-status';
+  statusEl.textContent = '...';
+  bodyEl.innerHTML = '<span style="color:var(--muted)">Chờ phản hồi...</span>';
+
+  const t0 = Date.now();
+  try {
+    const r = await fetch(url, opts);
+    const ms = Date.now() - t0;
+    const json = await r.json();
+    const pretty = JSON.stringify(json, null, 2);
+    statusEl.textContent = r.status + ' ' + (r.ok ? 'OK' : 'Error');
+    statusEl.className = 'res-status ' + (r.ok ? 'ok' : 'err');
+    timeEl.textContent = ms + 'ms · ' + url;
+    bodyEl.innerHTML = syntaxHL(pretty);
+  } catch (e) {
+    statusEl.textContent = 'Network Error';
+    statusEl.className = 'res-status err';
+    timeEl.textContent = url;
+    bodyEl.innerHTML = `<span style="color:var(--del)">Không thể kết nối tới server.\nKiểm tra server đang chạy tại: ${base}</span>`;
+  }
+
+  btn.classList.remove('loading');
+  btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Gửi Request`;
+}
+
+// Fetch mode from server
+fetch(document.getElementById('baseUrl').value)
+  .then(r => r.json())
+  .then(d => { if (d.mode) document.getElementById('modeLabel').textContent = d.mode; })
+  .catch(() => {});
+</script>
+</body>
+</html>
